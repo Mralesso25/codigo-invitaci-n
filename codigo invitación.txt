@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pregunta del Campeón ❤️</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --primario: #6a1b9a;
+            --secundario: #9c27b0;
+            --fondo-1: #f3e5f5;
+            --fondo-2: #e1bee7;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, var(--fondo-1), var(--fondo-2));
+            overflow: hidden;
+            transition: background 0.8s ease;
+        }
+
+        /* Corazones flotantes */
+        .corazon-bg {
+            position: absolute;
+            color: rgba(156, 39, 176, 0.3);
+            font-size: 20px;
+            z-index: -1;
+            animation: flotar 8s linear infinite;
+        }
+
+        @keyframes flotar {
+            from { transform: translateY(110vh) rotate(0deg); opacity: 1; }
+            to { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+        }
+
+        #contenido {
+            background: rgba(255, 255, 255, 0.7);
+            padding: 40px;
+            border-radius: 30px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            text-align: center;
+            max-width: 450px;
+            z-index: 10;
+        }
+
+        h1 { color: var(--primario); font-size: 1.1rem; margin-bottom: 10px; }
+        .pregunta { color: #4a148c; font-size: 1.8rem; font-weight: bold; margin-bottom: 20px; }
+
+        .btns {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            min-height: 100px;
+        }
+
+        button {
+            padding: 15px 30px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        #si { background-color: #7b1fa2; color: white; z-index: 999; }
+        #no { background-color: #ff4081; color: white; position: absolute; transition: all 0.1s ease; }
+
+        /* Mensaje Final */
+        #mensaje {
+            display: none;
+            text-align: center;
+            z-index: 20;
+            max-width: 90%;
+        }
+
+        .foto-final {
+            width: 250px;
+            height: 250px;
+            object-fit: cover; /* Para que la foto no se deforme */
+            border: 5px solid white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            margin-bottom: 20px;
+            animation: aparecerFoto 1s ease;
+        }
+
+        @keyframes aparecerFoto {
+            from { transform: scale(0.5); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .texto-final { 
+            font-size: 2.2rem; 
+            color: white; 
+            font-weight: bold; 
+            text-shadow: 2px 2px 10px rgba(0,0,0,0.5);
+            line-height: 1.2;
+        }
+
+        .img-perrito { width: 180px; border-radius: 15px; margin-bottom: 15px; }
+    </style>
+</head>
+<body>
+
+    <div id="hojas-corazones"></div>
+
+    <div id="contenido">
+        <img src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExOHpueG56ZzRycW40eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4JmVwPXYxX2ludGVybmFsX2dpZl9ieV9pZCBmcm9tX2dpZnBneSZjdD1z/v6aOebdclIYIcKuMTT/giphy.gif" class="img-perrito">
+        <h1>Hola, el campeón interdepartamental tiene una pregunta para tí:</h1>
+        <div class="pregunta">¿Quieres ser mi San Valentín? ❤️</div>
+        
+        <div class="btns">
+            <button id="si">¡SÍ!</button>
+            <button id="no">No</button>
+        </div>
+    </div>
+
+    <div id="mensaje">
+        <img src="https://i.ibb.co/cc5pTzBF/imagenkemonito.jpg" alt="Nuestra Foto" class="foto-final">
+        <div class="texto-final">¡Sabía que dirías que sí! <br> Nos vemos guapa, te quiero. 😍✨</div>
+    </div>
+
+    <script>
+        const btnSi = document.getElementById('si');
+        const btnNo = document.getElementById('no');
+        const body = document.body;
+        const contenido = document.getElementById('contenido');
+        const mensaje = document.getElementById('mensaje');
+
+        let escalaSi = 1;
+        let intentosNo = 0;
+
+        // Generador de corazones violetas
+        setInterval(() => {
+            const corazon = document.createElement('div');
+            corazon.classList.add('corazon-bg');
+            corazon.innerHTML = '💜';
+            corazon.style.left = Math.random() * 100 + 'vw';
+            corazon.style.fontSize = Math.random() * 20 + 10 + 'px';
+            corazon.style.animationDuration = Math.random() * 3 + 5 + 's';
+            document.getElementById('hojas-corazones').appendChild(corazon);
+            setTimeout(() => corazon.remove(), 8000);
+        }, 400);
+
+        // Lógica para que el botón NO escape
+        const moverBotonNo = () => {
+            intentosNo++;
+            escalaSi += 0.6;
+            btnSi.style.transform = `scale(${escalaSi})`;
+
+            const padding = 100;
+            const newX = Math.random() * (window.innerWidth - btnNo.clientWidth - padding) + padding/2;
+            const newY = Math.random() * (window.innerHeight - btnNo.clientHeight - padding) + padding/2;
+
+            btnNo.style.left = `${newX}px`;
+            btnNo.style.top = `${newY}px`;
+
+            // Oscurecer fondo hacia morados profundos
+            const valG = Math.max(20, 220 - (intentosNo * 20));
+            body.style.background = `linear-gradient(135deg, rgb(243, ${valG}, 245), #4a148c)`;
+
+            if (intentosNo > 12) btnNo.style.display = 'none';
+        };
+
+        btnNo.addEventListener('mouseover', moverBotonNo);
+        btnNo.addEventListener('touchstart', (e) => { e.preventDefault(); moverBotonNo(); });
+
+        // Lógica al aceptar
+        btnSi.addEventListener('click', () => {
+            contenido.style.display = 'none';
+            btnNo.style.display = 'none';
+            mensaje.style.display = 'block';
+            body.style.background = "linear-gradient(135deg, #4a148c, #1a0633)";
+
+            // Lluvia de confeti infinita (por 10 segundos)
+            const end = Date.now() + (10 * 1000);
+            const colors = ['#9c27b0', '#e91e63', '#ffffff', '#ffeb3b'];
+
+            (function frame() {
+                confetti({ particleCount: 4, angle: 60, spread: 55, origin: { x: 0 }, colors: colors });
+                confetti({ particleCount: 4, angle: 120, spread: 55, origin: { x: 1 }, colors: colors });
+                if (Date.now() < end) requestAnimationFrame(frame);
+            }());
+        });
+    </script>
+</body>
+</html>
